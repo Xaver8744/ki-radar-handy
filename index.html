@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' https://i.ytimg.com; manifest-src 'self'; connect-src https://api.telegram.org https://www.youtube.com">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#040405">
+<title>KI-Radar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="symbol.png">
+<link rel="apple-touch-icon" href="symbol.png">
+<style>
+:root { --ink: #fff6eb; --ink-2: #c4bcb2; --ink-3: #968d84; --linie: #2b2621; --hot: #ff9a52; --flaeche: #131110; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: #040405; color: var(--ink); font: 400 16px/1.5 system-ui, sans-serif; padding: 0 18px calc(40px + env(safe-area-inset-bottom)); max-width: 640px; margin: auto; overflow-wrap: anywhere; }
+header { display: flex; gap: 20px; align-items: center; padding: calc(16px + env(safe-area-inset-top)) 0 12px; border-bottom: 1px solid #a65f30; box-shadow: 0 22px 30px -26px var(--hot); }
+header strong { font-weight: 550; margin-right: auto; }
+button, input, textarea, select { font: inherit; color: inherit; }
+header button { background: none; border: 0; padding: 10px 0; color: var(--ink-3); }
+header button[aria-current=page] { color: var(--ink); box-shadow: 0 1px 0 var(--hot); }
+h1 { font-weight: 300; font-size: 29px; line-height: 1.15; margin: 28px 0 8px; }
+h2 { font-weight: 550; font-size: 1.05em; margin: 34px 0 4px; }
+p, li, small { color: var(--ink-2); }
+form { display: grid; gap: 10px; margin: 16px 0; }
+input, textarea, select { width: 100%; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px; padding: 12px 14px; }
+:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+.knopf { background: none; border: 1px solid var(--linie); border-radius: 99px; padding: 11px 18px; min-height: 44px; }
+.haupt { background: var(--hot); border-color: var(--hot); color: #1a0d04; font-weight: 600; }
+.eintrag { display: grid; grid-template-columns: 104px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--linie); }
+.eintrag img { width: 104px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: var(--flaeche); }
+.eintrag b { font-weight: 550; }
+.eintrag .notiz { color: var(--ink); border-left: 2px solid var(--hot); padding-left: 10px; white-space: pre-line; }
+.eintrag a { color: #ffc9a0; display: inline-block; padding: 8px 14px 4px 0; }
+.person { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--linie); }
+#meldung { position: fixed; left: 18px; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); background: #2a211a; border: 1px solid #8a5a38; border-radius: 14px; padding: 12px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <strong>KI-Radar</strong>
+  <button data-seite="videos">Videos</button>
+  <button data-seite="personen">Personen</button>
+</header>
+
+<main id="videos">
+  <h1>Video schicken</h1>
+  <p>Schickst du es an deinen Rechner, kommt die fertige Kurzfassung hierher zurück.</p>
+  <form id="schicken">
+    <input name="link" placeholder="YouTube-Link einfügen" aria-label="YouTube-Link" autocomplete="off" required>
+    <select name="bot" aria-label="An wen?"></select>
+    <textarea name="notiz" rows="2" maxlength="1000" placeholder="Notiz dazu (muss nicht sein)" aria-label="Notiz"></textarea>
+    <button class="knopf haupt">Schicken</button>
+  </form>
+  <p id="fehler" role="status"></p>
+  <h2>Bekommen</h2><div id="rein"></div>
+  <h2>Gesendet</h2><div id="raus"></div>
+</main>
+
+<main id="personen" hidden>
+  <h1>Personen</h1>
+  <p id="ich"></p>
+  <div id="kontakte"></div>
+  <h2>Code einfügen</h2>
+  <p>Den Einladungscode bekommst du in der App am Rechner unter „Personen“, „Person einladen“. Ein Kontaktcode fügt nur eine Person hinzu.</p>
+  <form id="beitreten">
+    <input name="code" type="password" placeholder="Code" aria-label="Code" autocomplete="off" required>
+    <button class="knopf haupt">Verbinden</button>
+  </form>
+  <div id="eingerichtet">
+    <h2>Mein Kontaktcode</h2>
+    <p>Für Leute, die den KI-Radar schon benutzen. Er ist nicht geheim.</p><br>
+    <button class="knopf" id="kontaktcode">Kopieren</button>
+    <h2>Von diesem Handy entfernen</h2>
+    <p>Löscht Zugang, Personen und Videos auf diesem Handy.</p><br>
+    <button class="knopf" id="loeschen">Alles löschen</button>
+  </div>
+  <h2>Gut zu wissen</h2>
+  <p>Der Zugang liegt im Speicher dieses Browsers, nicht in einem Passwortspeicher. Nutze die App nur auf deinem eigenen Handy. Sie empfängt nur, solange sie offen ist.</p>
+  <p>iPhone: zuerst in Safari „Teilen“, „Zum Home-Bildschirm“, dann dort einrichten. Links fügst du am iPhone von Hand ein.</p>
+</main>
+<div id="meldung" role="status" hidden></div>
+
+<script>
+// Dasselbe Verfahren wie in post.py: Jede Person hat einen eigenen Telegram-Bot, und die Bots schreiben sich gegenseitig.
+const TELEGRAM = "https://api.telegram.org", YOUTUBE = "https://www.youtube.com";
+const NOCHMAL_NACH = 23 * 3600e3; // Telegram hebt Nachrichten 24 Stunden auf
+const LINK = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:\S*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?![\w-])/;
+const $ = (s) => document.querySelector(s);
+const sicher = (t) => String(t ?? "").replace(/[&<>"']/g, (z) => `&#${z.charCodeAt(0)};`);
+const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const LEER = { token: "", name: "", bot: "", gelesen: 0, kontakte: [], sendungen: [] };
+let d = { ...LEER, ...JSON.parse(localStorage.getItem("ki-radar") || "{}") };
+const speichern = () => { localStorage.setItem("ki-radar", JSON.stringify(d)); zeichnen(); };
+
+function melden(text) {
+  $("#meldung").textContent = text;
+  $("#meldung").hidden = false;
+  clearTimeout(melden.uhr);
+  melden.uhr = setTimeout(() => ($("#meldung").hidden = true), 6000);
+}
+
+class Abgelehnt extends Error {} // Telegram hat geantwortet, aber nein gesagt
+const DEUTSCH = { unauthorized: "Der Zugang gilt nicht mehr. Lass dich neu einladen.", "not found": "Diese Person ist gerade nicht erreichbar.",
+  conflict: "Dein Zugang läuft gerade auf einem zweiten Gerät oder in einem zweiten Fenster.", bot_to_bot: "Bei dir oder der anderen Person ist der „Bot-to-Bot Communication Mode“ noch aus." };
+
+async function telegram(token, methode, felder = {}) {
+  if (!/^\d+:[\w-]{30,}$/.test(token)) throw new Abgelehnt("Der Code ist unvollständig.");
+  // Als Formular schicken: Eine Vorabfrage, wie sie der Browser bei JSON stellt, beantwortet Telegram nicht
+  const antwort = await fetch(`${TELEGRAM}/bot${token}/${methode}`, { method: "POST", body: new URLSearchParams(felder), signal: AbortSignal.timeout(40000) });
+  if (antwort.status >= 500) throw new Error("Telegram ist gerade gestört.");
+  const inhalt = await antwort.json();
+  if (antwort.ok) return inhalt.result;
+  const grund = inhalt.description || `Fehler ${antwort.status}`;
+  throw new Abgelehnt(Object.entries(DEUTSCH).find(([e]) => grund.toLowerCase().includes(e))?.[1] || grund);
+}
+
+const schreiben = (bot, inhalt) => telegram(d.token, "sendMessage", { chat_id: "@" + bot, text: JSON.stringify({ ki_radar: 1, ...inhalt }), link_preview_options: '{"is_disabled":true}' });
+
+// --- Senden ---
+let sendet = false;
+async function faelligeSenden() {
+  if (sendet || !d.token) return;
+  sendet = true;
+  try {
+    for (const s of d.sendungen.filter((s) => s.richtung === "raus" && (s.stand === "wartet" || (s.stand === "unterwegs" && s.versucht < Date.now() - NOCHMAL_NACH)))) {
+      try {
+        await schreiben(s.bot, { art: "video", id: s.id, video: s.video, titel: s.titel, notiz: s.notiz, kurz: "", wunsch: 1 });
+        if (s.stand !== "angekommen") s.stand = "unterwegs";
+        s.versucht = Date.now();
+        fehler("");
+      } catch (f) {
+        fehler(f instanceof Abgelehnt ? `Senden an ${s.person}: ${f.message}` : "Keine Verbindung. Neuer Versuch läuft.");
+      }
+      speichern();
+    }
+  } finally { sendet = false; }
+}
+
+// --- Empfangen ---
+async function abholen(warten = 25) {
+  const token = d.token;
+  for (const u of await telegram(token, "getUpdates", { offset: d.gelesen, timeout: warten, allowed_updates: '["message"]' })) {
+    if (d.token !== token) return; // inzwischen gelöscht
+    await annehmen(u.message || {});
+    d.gelesen = u.update_id + 1;
+    speichern();
+  }
+}
+
+/** Nimmt nur Post von eingetragenen Personen an. Alles andere wird still verworfen. */
+async function annehmen({ from = {}, text }) {
+  const bot = String(from.username || "").toLowerCase(), kontakt = d.kontakte.find((k) => k.bot === bot);
+  if (!from.is_bot || !kontakt) return;
+  let n;
+  try { n = JSON.parse(text); } catch { return; }
+  if (n?.ki_radar !== 1 || !/^[0-9a-f]{32}$/.test(n.id)) return;
+  if (n.art === "ok") {
+    const s = d.sendungen.find((s) => s.id === n.id && s.bot === bot && s.richtung === "raus");
+    if (s) s.stand = "angekommen";
+    return;
+  }
+  if (n.art !== "video" || !/^[\w-]{11}$/.test(n.video)) return;
+  if (!d.sendungen.some((s) => s.id === n.id)) d.sendungen.unshift({ id: n.id, richtung: "rein", bot, person: kontakt.name, video: n.video,
+    titel: String(n.titel ?? "").slice(0, 200), notiz: String(n.notiz ?? "").slice(0, 1000), kurz: String(n.kurz ?? "").slice(0, 1200), zeit: Date.now() });
+  d.sendungen.length = Math.min(d.sendungen.length, 300); // der Browser-Speicher ist klein
+  await schreiben(bot, { art: "ok", id: n.id }).catch((f) => fehler(`Bestätigung an ${kontakt.name}: ${f.message}`));
+}
+
+async function laufen() {
+  for (;;) {
+    if (!d.token || document.hidden) { await warte(1000); continue; }
+    try {
+      await faelligeSenden();
+      await abholen();
+      if ($("#fehler").textContent.startsWith("Empfang")) fehler("");
+    } catch (f) {
+      fehler("Empfang: " + (f instanceof Abgelehnt ? f.message : "Keine Verbindung. Neuer Versuch läuft."));
+      await warte(8000);
+    }
+  }
+}
+
+// --- Oberfläche ---
+const fehler = (text) => ($("#fehler").textContent = text);
+
+function zeigen(seite) {
+  for (const m of document.querySelectorAll("main")) m.hidden = m.id !== seite;
+  for (const b of document.querySelectorAll("header button")) b.dataset.seite === seite ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+}
+
+function zeichnen() {
+  const worte = { wartet: "Wird geschickt", unterwegs: "Unterwegs", angekommen: "Angekommen", abgebrochen: "Abgebrochen" };
+  const eintrag = (s) => `<div class="eintrag"><img src="https://i.ytimg.com/vi/${sicher(s.video)}/mqdefault.jpg" alt="" loading="lazy"><div><b>${sicher(s.titel)}</b>
+    ${s.notiz ? `<p class="notiz">${sicher(s.notiz)}</p>` : ""}${s.kurz ? `<p>${sicher(s.kurz)}</p>` : ""}
+    <small>${s.richtung === "rein" ? "Von" : "An"} ${sicher(s.person)}, ${new Date(s.zeit).toLocaleDateString("de")}${s.stand ? ", " + worte[s.stand] : ""}</small><br>
+    <a href="https://www.youtube.com/watch?v=${sicher(s.video)}" target="_blank" rel="noopener">Video öffnen</a></div></div>`;
+  for (const richtung of ["rein", "raus"])
+    $("#" + richtung).innerHTML = d.sendungen.filter((s) => s.richtung === richtung).map(eintrag).join("") || `<p>Noch nichts.</p>`;
+  const wahl = $("#schicken").bot, vorher = wahl.value;
+  wahl.innerHTML = d.kontakte.map((k) => `<option value="${sicher(k.bot)}">An ${sicher(k.name)}</option>`).join("");
+  if (d.kontakte.some((k) => k.bot === vorher)) wahl.value = vorher;
+  $("#ich").textContent = d.bot ? `Verbunden als ${d.name}.` : "Noch nicht eingerichtet.";
+  $("#eingerichtet").hidden = !d.bot;
+  $("#kontakte").innerHTML = d.kontakte.map((k) => `<div class="person"><span>${sicher(k.name)}</span><button class="knopf" data-weg="${sicher(k.bot)}">Entfernen</button></div>`).join("");
+}
+
+$("header").onclick = (e) => e.target.dataset.seite && zeigen(e.target.dataset.seite);
+
+$("#schicken").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target, video = LINK.exec(f.link.value)?.[1], kontakt = d.kontakte.find((k) => k.bot === f.bot.value), notiz = f.notiz.value.trim();
+  if (!video) return melden("Das ist kein Link zu einem YouTube-Video.");
+  if (!kontakt) { zeigen("personen"); return melden("Verbinde dich zuerst."); }
+  f.reset();
+  const titel = await fetch(`${YOUTUBE}/oembed?format=json&url=${encodeURIComponent("https://www.youtube.com/watch?v=" + video)}`, { signal: AbortSignal.timeout(8000) })
+    .then((a) => a.json()).then((a) => String(a.title).slice(0, 200)).catch(() => "YouTube-Video");
+  const id = [...crypto.getRandomValues(new Uint8Array(16))].map((z) => z.toString(16).padStart(2, "0")).join("");
+  d.sendungen.unshift({ id, richtung: "raus", bot: kontakt.bot, person: kontakt.name, video, titel, notiz, kurz: "", zeit: Date.now(), stand: "wartet", versucht: 0 });
+  speichern();
+  faelligeSenden();
+};
+
+$("#beitreten").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    let c;
+    try { c = JSON.parse(atob(e.target.code.value.trim().replace(/-/g, "+").replace(/_/g, "/"))); } catch { /* unten gemeldet */ }
+    if (!c?.von || !c?.bot) throw new Abgelehnt("Der Code ist unvollständig. Bitte ganz kopieren.");
+    if (c.token && d.bot) throw new Abgelehnt("Du bist schon eingerichtet. Lass dir den Kontaktcode schicken, nicht eine Einladung.");
+    if (!c.token && !d.bot) throw new Abgelehnt("Das ist ein Kontaktcode. Du brauchst zuerst eine Einladung.");
+    if (c.token) Object.assign(d, { bot: (await telegram(c.token, "getMe")).username, token: c.token, name: String(c.name) });
+    const bot = String(c.bot).toLowerCase();
+    if (bot === d.bot.toLowerCase()) throw new Abgelehnt("Das ist dein eigener Code.");
+    d.kontakte = [...d.kontakte.filter((k) => k.bot !== bot), { bot, name: String(c.von) }];
+    speichern();
+    e.target.reset();
+    zeigen("videos");
+    melden("Verbunden.");
+  } catch (f) { melden(f instanceof Abgelehnt ? f.message : "Keine Verbindung ins Internet."); }
+};
+
+$("#kontakte").onclick = (e) => {
+  const bot = e.target.dataset.weg;
+  if (!bot || !confirm("Diese Person entfernen?")) return;
+  d.kontakte = d.kontakte.filter((k) => k.bot !== bot);
+  for (const s of d.sendungen) if (s.bot === bot && ["wartet", "unterwegs"].includes(s.stand)) s.stand = "abgebrochen";
+  speichern();
+};
+$("#kontaktcode").onclick = async () => {
+  const text = JSON.stringify({ von: d.name, bot: d.bot }).replace(/[\u0080-\uffff]/g, (z) => "\\u" + z.charCodeAt(0).toString(16).padStart(4, "0")); // btoa kann keine Umlaute
+  await navigator.clipboard.writeText(btoa(text).replace(/\+/g, "-").replace(/\//g, "_"));
+  melden("Kopiert.");
+};
+$("#loeschen").onclick = () => {
+  if (!confirm("Wirklich alles auf diesem Handy löschen?")) return;
+  d = { ...LEER, kontakte: [], sendungen: [] };
+  localStorage.removeItem("ki-radar");
+  zeichnen();
+};
+
+// Android: Über „Teilen“ kommt der Link als Teil der Adresse herein
+const geteilt = new URLSearchParams(location.search), geteilterLink = ["url", "text", "title"].map((n) => geteilt.get(n)).find((t) => LINK.test(t || ""));
+if (geteilterLink) { $("#schicken").link.value = geteilterLink; history.replaceState(null, "", location.pathname); }
+zeichnen();
+zeigen(d.bot ? "videos" : "personen");
+laufen();
+</script>
+</body>
+</html>

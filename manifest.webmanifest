@@ -1,0 +1,11 @@
+{
+  "name": "KI-Radar",
+  "short_name": "KI-Radar",
+  "lang": "de",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#040405",
+  "theme_color": "#040405",
+  "icons": [{ "src": "symbol.png", "sizes": "512x512", "type": "image/png" }],
+  "share_target": { "action": "./", "method": "GET", "params": { "title": "title", "text": "text", "url": "url" } }
+}
